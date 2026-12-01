@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FilterChips } from "@/components/FilterChips";
 import { AuthMode } from "@/types";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -104,12 +104,16 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: User) => void }) {
       description="Войдите или зарегистрируйтесь — доступ откроется после подтверждения администратором."
     >
       <form className="grid gap-4" onSubmit={submit}>
-        <Tabs value={mode} onValueChange={(value) => switchMode(value as AuthMode)}>
-          <TabsList className="w-full">
-            <TabsTrigger value="login">Вход</TabsTrigger>
-            <TabsTrigger value="register">Регистрация</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <FilterChips<AuthMode>
+          label="Вход или регистрация"
+          className="w-full [&_[data-slot=tabs-list]]:w-full [&>div]:w-full"
+          value={mode}
+          onChange={switchMode}
+          options={[
+            { id: "login", label: "Вход" },
+            { id: "register", label: "Регистрация" }
+          ]}
+        />
         <div className="grid gap-2">
           <Label htmlFor="auth-email">Эл. почта</Label>
           <Input

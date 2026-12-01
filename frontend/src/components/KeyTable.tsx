@@ -4,7 +4,6 @@ import { KeyStatus, TrafficDay, VpnKey } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { KeyFileScope } from "@/lib/keyFiles";
 import { KeyView, loadKeyView, saveKeyView } from "@/lib/keyView";
 import { SortColumn, timeOf, useSort } from "@/lib/sort";
@@ -83,20 +82,17 @@ function KeyTrafficChart({ keyId, load }: { keyId: number; load: KeyTrafficLoade
 
 /** Переключатель вида: карточки или таблица. На узком месте таблицы нет — и переключателя тоже. */
 function ViewToggle({ value, onChange }: { value: KeyView; onChange: (view: KeyView) => void }) {
-  const options = [
-    { id: "cards" as const, label: "Карточки", icon: LayoutGrid },
-    { id: "table" as const, label: "Таблица", icon: Table2 }
-  ];
   return (
-    <Tabs value={value} onValueChange={(next) => onChange(next as KeyView)} className="hidden shrink-0 @xl:flex">
-      <TabsList aria-label="Вид списка">
-        {options.map(({ id, label, icon: Icon }) => (
-          <TabsTrigger key={id} value={id} className="px-2" title={label} aria-label={label}>
-            <Icon />
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
+    <FilterChips
+      label="Вид списка"
+      className="hidden w-auto shrink-0 @xl:flex"
+      value={value}
+      onChange={onChange}
+      options={[
+        { id: "cards", label: <LayoutGrid className="size-4" />, title: "Карточки" },
+        { id: "table", label: <Table2 className="size-4" />, title: "Таблица" }
+      ]}
+    />
   );
 }
 

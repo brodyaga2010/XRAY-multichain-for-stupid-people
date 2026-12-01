@@ -21,6 +21,8 @@ const listeners = new Set<() => void>();
 function apply() {
   const dark = current === "dark" || (current === "system" && darkQuery.matches);
   document.documentElement.classList.toggle("dark", dark);
+  // Glisse берёт светлую или тёмную тему из data-theme.
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
 }
 
 function setTheme(choice: ThemeChoice) {

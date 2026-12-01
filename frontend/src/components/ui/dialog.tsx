@@ -68,17 +68,14 @@ function DialogContent({
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button
-              variant="ghost"
-              className="absolute top-2 right-2"
-              size="icon-sm"
-            >
-              <XIcon
-              />
-              <span className="sr-only">Закрыть</span>
-            </Button>
-          </DialogPrimitive.Close>
+          // Положение — на обёртке: у кнопки Glisse свой position, класс absolute на ней не сработает.
+          <span className="absolute top-2 right-2">
+            <DialogPrimitive.Close data-slot="dialog-close" asChild>
+              <Button variant="ghost" size="icon-sm" aria-label="Закрыть" title="Закрыть">
+                <XIcon />
+              </Button>
+            </DialogPrimitive.Close>
+          </span>
         )}
       </DialogPrimitive.Content>
     </DialogPortal>

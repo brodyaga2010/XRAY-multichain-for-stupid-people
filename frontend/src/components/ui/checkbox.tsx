@@ -2,11 +2,37 @@ import * as React from "react"
 import { cn } from "cn"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 import { CheckIcon, MinusIcon } from "lucide-react"
+import { Checkbox as GlassCheckbox } from "glisse"
+import { useGlass } from "@/lib/design"
 
 function Checkbox({
   className,
   ...props
 }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+  const glass = useGlass()
+
+  // Стекло: флажок Glisse (в стиле macOS); «частично» — indeterminate.
+  if (glass) {
+    const { checked, defaultChecked, onCheckedChange, disabled, id, name, required } = props
+    return (
+      <GlassCheckbox
+        data-slot="checkbox"
+        id={id}
+        name={name}
+        required={required}
+        disabled={disabled}
+        aria-label={props["aria-label"]}
+        title={props.title}
+        className={className}
+        checked={checked === undefined ? undefined : checked === true}
+        defaultChecked={defaultChecked === true}
+        indeterminate={checked === "indeterminate"}
+        onCheckedChange={(next) => onCheckedChange?.(next)}
+        onClick={props.onClick as React.MouseEventHandler<HTMLInputElement> | undefined}
+      />
+    )
+  }
+
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"

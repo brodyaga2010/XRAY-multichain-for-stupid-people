@@ -1,5 +1,6 @@
 import { Activity, BarChart3, KeyRound, LogOut, PanelLeftClose, PanelLeftOpen, ScrollText, ShieldCheck, UserCog, Users } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Glass, TabBar } from "glisse";
+import { CSSProperties, ReactNode, useEffect, useMemo, useState } from "react";
 import { api, User, VpnStatus } from "@/api";
 import { SITE_NAME } from "@/brand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -13,6 +14,7 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { useAutoRefresh } from "@/hooks";
+import { useGlass } from "@/lib/design";
 import { cn } from "@/lib/utils";
 import { pathForView, viewFromPath } from "@/routes";
 import { AppView } from "@/types";
@@ -48,6 +50,20 @@ const titles: Record<AppView, string> = {
   profile: "Профиль"
 };
 
+/** В «Стекле» боковое меню — отдельная плавающая панель из стекла; в «Классике» — колонка во всю высоту. */
+function SidebarSurface({ glass, children }: { glass: boolean; children: ReactNode }) {
+  if (!glass) return <>{children}</>;
+  return (
+    <Glass
+      variant="regular"
+      data-glisse-refraction="off"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem]"
+    >
+      {children}
+    </Glass>
+  );
+}
+
 function readCollapsed() {
   try {
     return localStorage.getItem("sidebar-collapsed") === "true";
@@ -58,6 +74,7 @@ function readCollapsed() {
 
 export function Shell({ user, onUserChange }: { user: User; onUserChange: (user: User | null) => void }) {
   const isAdmin = user.role === "admin";
+  const glass = useGlass();
   const [view, setView] = useState<AppView>(() => viewFromPath(window.location.pathname, isAdmin));
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [error, setError] = useState("");
@@ -120,10 +137,12 @@ export function Shell({ user, onUserChange }: { user: User; onUserChange: (user:
         className={cn(
           // Иконки стоят на месте (по центру полосы 64 px), при сворачивании меняется только ширина,
           // а подписи уходят под край и гаснут — без перестройки и прыжков.
-          "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-out md:flex",
-          collapsed ? "w-16" : "w-60"
+          "sticky top-0 hidden h-dvh shrink-0 flex-col text-sidebar-foreground transition-[width] duration-200 ease-out md:flex",
+          glass ? "p-3 pr-0" : "overflow-hidden border-r bg-sidebar",
+          glass ? (collapsed ? "w-[4.75rem]" : "w-63") : collapsed ? "w-16" : "w-60"
         )}
       >
+        <SidebarSurface glass={glass}>
         <div className="flex h-14 items-center gap-2.5 px-4">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
             <ShieldCheck className="size-4.5" />
@@ -143,7 +162,8 @@ export function Shell({ user, onUserChange }: { user: User; onUserChange: (user:
               className={cn(
                 "flex h-9 items-center gap-2.5 overflow-hidden rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors",
                 "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
-                view === item.id && "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent"
+                view === item.id && "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent",
+                glass && "rounded-full"
               )}
             >
               <item.icon className="size-4 shrink-0" />
@@ -152,20 +172,26 @@ export function Shell({ user, onUserChange }: { user: User; onUserChange: (user:
           ))}
         </nav>
         <div className="mt-auto p-3">
-          <Button
-            variant="ghost"
-            className="w-full justify-start overflow-hidden px-3 text-sidebar-foreground/75"
+          <button
+            type="button"
+            className="flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-md px-3 text-sm font-medium whitespace-nowrap text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
             onClick={toggleSidebar}
             title={collapsed ? "Развернуть меню" : "Свернуть меню"}
           >
-            {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+            {collapsed ? <PanelLeftOpen className="size-4 shrink-0" /> : <PanelLeftClose className="size-4 shrink-0" />}
             <span className={cn("transition-opacity duration-200", collapsed && "opacity-0")}>Свернуть</span>
-          </Button>
+          </button>
         </div>
+        </SidebarSurface>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
+        <header
+          className={cn(
+            "sticky top-0 z-30 backdrop-blur",
+            glass ? "bg-background/20 backdrop-saturate-150" : "border-b bg-background/85"
+          )}
+        >
           <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 md:px-6">
             <h1 className="truncate text-lg font-semibold">{titles[view]}</h1>
             <div className="ml-auto flex items-center gap-1.5">
@@ -214,26 +240,45 @@ export function Shell({ user, onUserChange }: { user: User; onUserChange: (user:
         </main>
       </div>
 
-      <nav
-        aria-label="Основное меню"
-        className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col gap-0.5 border-t bg-background/90 px-1 pt-1.5 min-[360px]:gap-1 min-[360px]:px-2 pb-[calc(0.375rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden"
-      >
-        {nav.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => selectView(item.id)}
-            aria-current={view === item.id ? "page" : undefined}
-            className={cn(
-              "flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium text-muted-foreground transition-colors",
-              view === item.id && "bg-accent text-accent-foreground"
-            )}
-          >
-            <item.icon className="size-5" />
-            <span className="max-w-full truncate">{"short" in item ? item.short : item.label}</span>
-          </button>
-        ))}
-      </nav>
+      {glass ? (
+        // Стекло: плавающая панель вкладок Glisse; выбранная вкладка поднимается линзой.
+        <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 flex justify-center md:hidden">
+          <TabBar
+            aria-label="Основное меню"
+            className="max-w-full"
+            // вкладки Glisse по 72px; у администратора их шесть — сужаем под ширину экрана
+            style={{ "--lg-tab-width": `min(72px, calc((100vw - 2rem) / ${nav.length}))` } as CSSProperties}
+            value={view}
+            onValueChange={(next) => selectView(next as AppView)}
+            items={nav.map((item) => ({
+              value: item.id,
+              label: "short" in item ? item.short : item.label,
+              icon: <item.icon />
+            }))}
+          />
+        </div>
+      ) : (
+        <nav
+          aria-label="Основное меню"
+          className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col gap-0.5 border-t bg-background/90 px-1 pt-1.5 min-[360px]:gap-1 min-[360px]:px-2 pb-[calc(0.375rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden"
+        >
+          {nav.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => selectView(item.id)}
+              aria-current={view === item.id ? "page" : undefined}
+              className={cn(
+                "flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium text-muted-foreground transition-colors",
+                view === item.id && "bg-accent text-accent-foreground"
+              )}
+            >
+              <item.icon className="size-5" />
+              <span className="max-w-full truncate">{"short" in item ? item.short : item.label}</span>
+            </button>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }

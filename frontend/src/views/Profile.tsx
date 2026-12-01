@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { LogOut } from "lucide-react";
 import { api, User } from "@/api";
+import { DesignToggle } from "@/components/DesignToggle";
 import { EmailSettings } from "@/components/EmailSettings";
 import { SubscriptionSummary } from "@/components/SubscriptionForm";
 import { ThemeToggleInline } from "@/components/ThemeToggleInline";
@@ -70,10 +71,17 @@ export function Profile({ user, onLogout }: { user: User; onLogout: () => void }
               </>
             )}
             <Separator />
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="grid">
-                <span className="text-sm font-medium">Тема оформления</span>
-                <span className="text-xs text-muted-foreground">Запоминается в этом браузере</span>
+                <span className="text-sm font-medium">Оформление</span>
+                <span className="text-xs text-muted-foreground">Стекло или прежний вид — запоминается в этом браузере</span>
+              </div>
+              <DesignToggle />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="grid">
+                <span className="text-sm font-medium">Тема</span>
+                <span className="text-xs text-muted-foreground">Светлая, тёмная или как в системе</span>
               </div>
               <ThemeToggleInline />
             </div>

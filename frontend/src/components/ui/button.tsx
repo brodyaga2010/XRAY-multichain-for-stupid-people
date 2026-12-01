@@ -2,6 +2,9 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
+import { Button as GlassButton } from "glisse"
+import { useGlass } from "@/lib/design"
+import { glassButtonLook, glassLayoutClasses } from "@/lib/glassButton"
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -40,6 +43,16 @@ const buttonVariants = cva(
   }
 )
 
+/** Первый ребёнок-компонент (значок lucide) — отдельно от подписи: у Glisse значок идёт в проп icon. */
+function splitIcon(children: React.ReactNode) {
+  const list = React.Children.toArray(children)
+  const [first, ...rest] = list
+  if (React.isValidElement(first) && typeof first.type !== "string") {
+    return { icon: first, label: rest.length > 0 ? rest : undefined }
+  }
+  return { icon: undefined, label: children }
+}
+
 function Button({
   className,
   variant = "default",
@@ -50,6 +63,32 @@ function Button({
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
   }) {
+  const glass = useGlass()
+
+  // Стекло: кнопка Glisse. Ссылки-кнопки (asChild) и variant="link" остаются своими — их стилизует CSS.
+  if (glass && !asChild && variant !== "link") {
+    const look = glassButtonLook(variant, size)
+    const { children, type, ...rest } = props
+    const { icon, label } = look.iconOnly ? { icon: children, label: undefined } : splitIcon(children)
+    return (
+      <GlassButton
+        {...rest}
+        // как у обычной кнопки: внутри формы по умолчанию отправляет её
+        type={type ?? "submit"}
+        data-slot="button"
+        data-variant={variant}
+        data-glisse-refraction="on"
+        className={glassLayoutClasses(className ?? undefined)}
+        variant={look.variant}
+        destructive={look.destructive}
+        size={look.size}
+        icon={icon}
+      >
+        {label}
+      </GlassButton>
+    )
+  }
+
   const Comp = asChild ? Slot.Root : "button"
 
   return (

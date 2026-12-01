@@ -67,17 +67,14 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close data-slot="sheet-close" asChild>
-            <Button
-              variant="ghost"
-              className="absolute top-3 right-3 z-20"
-              size="icon-sm"
-            >
-              <XIcon
-              />
-              <span className="sr-only">Закрыть</span>
-            </Button>
-          </SheetPrimitive.Close>
+          // Положение — на обёртке: у кнопки Glisse свой position, класс absolute на ней не сработает.
+          <span className="absolute top-3 right-3 z-20">
+            <SheetPrimitive.Close data-slot="sheet-close" asChild>
+              <Button variant="ghost" size="icon-sm" aria-label="Закрыть" title="Закрыть">
+                <XIcon />
+              </Button>
+            </SheetPrimitive.Close>
+          </span>
         )}
       </SheetPrimitive.Content>
     </SheetPortal>

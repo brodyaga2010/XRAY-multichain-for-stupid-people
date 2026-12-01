@@ -1,19 +1,36 @@
 import * as React from "react"
 import { cn } from "cn"
+import { Glass } from "glisse"
+import { useGlass } from "@/lib/design"
 
 function Card({
   className,
   size = "default",
   ...props
 }: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+  const glass = useGlass()
+  const layout =
+    "group/card flex flex-col gap-(--card-spacing) rounded-xl py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl"
+
+  // Стекло: панель из матового стекла Glisse; изгиб у панелей выключен — он у кнопок и переключателей.
+  if (glass) {
+    return (
+      <Glass
+        variant="regular"
+        data-slot="card"
+        data-size={size}
+        data-glisse-refraction="off"
+        className={cn(layout, "glass-card rounded-3xl", className)}
+        {...props}
+      />
+    )
+  }
+
   return (
     <div
       data-slot="card"
       data-size={size}
-      className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
-        className
-      )}
+      className={cn(layout, "overflow-hidden bg-card ring-1 ring-foreground/10", className)}
       {...props}
     />
   )

@@ -166,3 +166,164 @@
     overflow-wrap: break-word;
   }
 }
+
+/* ---------- Оформление «Стекло» (Liquid Glass, Glisse) ----------
+   Включается атрибутом data-design="glass" на <html>; «Классика» — всё, что выше, без изменений.
+   Под стеклом — цветной фон: без него стеклу нечего преломлять. */
+
+html[data-design="glass"] {
+    --background: oklch(0.96 0.012 170);
+    --card: oklch(1 0 0 / 55%);
+    --popover: oklch(0.99 0.004 165 / 72%);
+    --secondary: oklch(1 0 0 / 45%);
+    --muted: oklch(0.2 0.02 165 / 6%);
+    --accent: oklch(0.59 0.125 163 / 14%);
+    --border: oklch(0.2 0.02 165 / 10%);
+    --input: oklch(0.2 0.02 165 / 12%);
+    --sidebar: oklch(1 0 0 / 40%);
+    --sidebar-accent: oklch(0.59 0.125 163 / 16%);
+    --sidebar-border: oklch(1 0 0 / 50%);
+    --radius: 0.875rem;
+
+    /* Glisse: акцент, переключатели, текст на стекле */
+    --lg-fill: var(--primary);
+    --lg-on: var(--primary);
+    --lg-destructive: var(--destructive);
+    --lg-foreground: var(--foreground);
+    --lg-press-stretch: normal;
+
+    --glass-blob-1: oklch(0.82 0.13 163 / 75%);
+    --glass-blob-2: oklch(0.85 0.1 210 / 70%);
+    --glass-blob-3: oklch(0.83 0.11 300 / 55%);
+    --glass-blob-4: oklch(0.9 0.1 85 / 55%);
+    --glass-blob-5: oklch(0.88 0.08 180 / 45%);
+}
+
+html[data-design="glass"].dark {
+    --background: oklch(0.16 0.02 175);
+    --card: oklch(0.22 0.015 170 / 45%);
+    --popover: oklch(0.2 0.015 170 / 70%);
+    --secondary: oklch(1 0 0 / 8%);
+    --muted: oklch(1 0 0 / 7%);
+    --accent: oklch(0.72 0.14 162 / 18%);
+    --border: oklch(1 0 0 / 11%);
+    --input: oklch(1 0 0 / 14%);
+    --sidebar: oklch(0.2 0.015 170 / 35%);
+    --sidebar-accent: oklch(0.72 0.14 162 / 20%);
+    --sidebar-border: oklch(1 0 0 / 10%);
+
+    --glass-blob-1: oklch(0.52 0.14 163 / 85%);
+    --glass-blob-2: oklch(0.48 0.13 225 / 80%);
+    --glass-blob-3: oklch(0.45 0.17 295 / 75%);
+    --glass-blob-4: oklch(0.58 0.13 70 / 45%);
+    --glass-blob-5: oklch(0.4 0.09 190 / 55%);
+}
+
+@layer base {
+  html[data-design="glass"] body {
+    background: var(--background);
+  }
+
+  /* Фон из цветных пятен; закреплён, чтобы при прокрутке стекло «плыло» над ним. */
+  html[data-design="glass"] body::before {
+    content: "";
+    position: fixed;
+    inset: -10vmax;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(42vmax 36vmax at 18% 22%, var(--glass-blob-1), transparent 70%),
+      radial-gradient(36vmax 32vmax at 84% 16%, var(--glass-blob-2), transparent 70%),
+      radial-gradient(44vmax 36vmax at 74% 82%, var(--glass-blob-3), transparent 70%),
+      radial-gradient(30vmax 26vmax at 24% 88%, var(--glass-blob-4), transparent 70%),
+      radial-gradient(30vmax 26vmax at 50% 50%, var(--glass-blob-5), transparent 70%),
+      var(--background);
+    filter: saturate(115%);
+  }
+}
+
+/* Матовое стекло для того, что Glisse не рисует сам: окна, выезжающие панели, меню, поля ввода. */
+@utility glass-frost {
+  background-color: var(--popover);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid oklch(1 0 0 / 35%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 45%),
+    inset 0 -1px 0 oklch(1 0 0 / 8%),
+    0 24px 60px -20px oklch(0 0 0 / 35%);
+}
+
+html[data-design="glass"] {
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="sheet-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="popover-content"] {
+    @apply glass-frost;
+  }
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"] {
+    border-radius: 1.75rem;
+  }
+  [data-slot="dropdown-menu-content"],
+  [data-slot="popover-content"] {
+    border-radius: 1.1rem;
+  }
+  [data-slot="dialog-overlay"],
+  [data-slot="alert-dialog-overlay"],
+  [data-slot="sheet-overlay"] {
+    background-color: oklch(0 0 0 / 22%);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  /* Поля ввода и списки — на стекле */
+  [data-slot="input"],
+  [data-slot="native-select"] {
+    background-color: oklch(1 0 0 / 40%);
+    border-color: oklch(1 0 0 / 45%);
+    border-radius: 999px;
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    box-shadow: inset 0 1px 2px oklch(0 0 0 / 6%);
+  }
+
+  /* Кнопки-ссылки (asChild) не из Glisse — выглядят как стеклянные */
+  a[data-slot="button"] {
+    background-color: oklch(1 0 0 / 35%);
+    border-color: oklch(1 0 0 / 45%);
+    border-radius: 999px;
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+  }
+
+  /* Таблицы внутри стеклянных панелей: без глухой заливки, мягкие разделители */
+  [data-slot="table-header"] {
+    background-color: oklch(1 0 0 / 22%);
+  }
+}
+
+html[data-design="glass"].dark {
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="sheet-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="popover-content"] {
+    border-color: oklch(1 0 0 / 12%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 14%),
+      0 24px 60px -20px oklch(0 0 0 / 60%);
+  }
+  [data-slot="input"],
+  [data-slot="native-select"],
+  a[data-slot="button"] {
+    background-color: oklch(1 0 0 / 7%);
+    border-color: oklch(1 0 0 / 12%);
+  }
+  [data-slot="table-header"] {
+    background-color: oklch(1 0 0 / 5%);
+  }
+}
