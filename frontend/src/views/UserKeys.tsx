@@ -95,6 +95,7 @@ export function UserKeys({
         showOwner
         defaultView="table"
         viewStorageKey="keys-view:admin-all"
+        fileScope="admin"
         onRevoke={revoke}
         loadTraffic={api.adminKeyTraffic}
         showHeader={false}
@@ -131,6 +132,7 @@ export function UserKeys({
       <KeyTable
         keys={filteredKeys}
         viewStorageKey="keys-view:own"
+        fileScope="own"
         loadTraffic={api.ownKeyTraffic}
         title="Мои устройства"
         titleExtra={

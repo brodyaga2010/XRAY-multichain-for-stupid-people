@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { KeyFileScope } from "@/lib/keyFiles";
 import { KeyView, loadKeyView, saveKeyView } from "@/lib/keyView";
 import { SortColumn, timeOf, useSort } from "@/lib/sort";
 import { cn } from "@/lib/utils";
@@ -117,6 +118,7 @@ export function KeyTable({
   autoOpenKeyId = null,
   defaultView = "cards",
   viewStorageKey,
+  fileScope,
   loadTraffic
 }: {
   keys: VpnKey[];
@@ -143,6 +145,8 @@ export function KeyTable({
   defaultView?: KeyView;
   /** Где запомнить выбранный вид (у каждого списка свой); без него переключателя нет. */
   viewStorageKey?: string;
+  /** Чьи ключи в списке — для скачивания файлов ключа в окне подключения. */
+  fileScope?: KeyFileScope;
   /** История трафика ключа: если задана, трафик в строке раскрывает график по дням. */
   loadTraffic?: KeyTrafficLoader;
 }) {
@@ -419,7 +423,7 @@ export function KeyTable({
           </Button>
         )}
       </CardContent>
-      {openKey && <KeyModal keyItem={openKey} onClose={() => setOpenKeyId(null)} />}
+      {openKey && <KeyModal keyItem={openKey} fileScope={fileScope} onClose={() => setOpenKeyId(null)} />}
     </Card>
   );
 }

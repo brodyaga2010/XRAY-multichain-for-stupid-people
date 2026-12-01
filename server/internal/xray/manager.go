@@ -279,6 +279,17 @@ func (m *Manager) Links(keyUUID, name string) ([]KeyLink, error) {
 	return BuildLinks(profile, m.cfg.XrayPublicHost, publicKey, keyUUID, name), nil
 }
 
+// ClientFile — файл ключа для приложений в формате format.
+func (m *Manager) ClientFile(format ClientFormat, keyUUID, name string) (ClientFile, error) {
+	profile, publicKey, err := m.serverProfile()
+	if err != nil {
+		return ClientFile{}, err
+	}
+	return BuildClientFile(format, ClientKey{
+		Profile: profile, Host: m.cfg.XrayPublicHost, PublicKey: publicKey, UUID: keyUUID, Name: name,
+	})
+}
+
 // RealityParams — (sni, public_key, short_id); сохраняются в БД вместе с ключом.
 func (m *Manager) RealityParams() (sni, publicKey, shortID string, err error) {
 	profile, publicKey, err := m.serverProfile()

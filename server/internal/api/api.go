@@ -107,6 +107,7 @@ func (a *App) Handler() http.Handler {
 	api("POST /keys/subscription/rotate", a.rotateSubscription)
 	api("DELETE /keys/{key_id}", a.revokeOwnKey)
 	api("GET /keys/traffic", a.ownTraffic)
+	api("GET /keys/{key_id}/config", a.ownKeyFile)
 	api("GET /status", a.userStatus)
 
 	api("GET /admin/users", a.adminListUsers)
@@ -125,6 +126,7 @@ func (a *App) Handler() http.Handler {
 	api("DELETE /admin/plans/{plan_id}", a.adminDeletePlan)
 	api("POST /admin/users/{user_id}/keys", a.adminCreateKey)
 	api("DELETE /admin/keys/{key_id}", a.adminRevokeKey)
+	api("GET /admin/keys/{key_id}/config", a.adminKeyFile)
 	api("GET /admin/audit", a.adminAudit)
 	api("GET /admin/status", a.adminStatus)
 	api("GET /admin/traffic", a.adminTraffic)

@@ -1,10 +1,11 @@
-import { ChevronDown, QrCode } from "lucide-react";
+import { ChevronDown, Download, QrCode } from "lucide-react";
 import { ReactNode, useState } from "react";
-import { KeyLink, VpnKey } from "@/api";
+import { API_BASE, KeyLink, VpnKey } from "@/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useMediaQuery } from "@/hooks";
+import { KeyFileScope, keyFileFormats, keyFileUrl } from "@/lib/keyFiles";
 import { keyPreview } from "@/lib/keyLink";
 import { cn } from "@/lib/utils";
 import { keyTitle } from "@/utils";
@@ -107,6 +108,31 @@ function FallbackKey({ link }: { link: KeyLink }) {
   );
 }
 
+/** Файлы ключа для приложений, которые импортируют профиль из файла. */
+function KeyFiles({ keyId, scope }: { keyId: number; scope: KeyFileScope }) {
+  return (
+    <ul className="grid divide-y">
+      {keyFileFormats.map((item) => (
+        <li key={item.format} className="flex items-center gap-2 py-3 first:pt-0 last:pb-0">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">
+              {item.title} <span className="font-normal text-muted-foreground">{item.ext}</span>
+            </p>
+            <p className="truncate text-xs text-muted-foreground" title={item.apps}>
+              {item.apps}
+            </p>
+          </div>
+          <Button asChild variant="outline" className="size-10" title={`Скачать для ${item.title}`}>
+            <a href={keyFileUrl(API_BASE, scope, keyId, item.format)} download aria-label={`Скачать файл ${item.title}`}>
+              <Download />
+            </a>
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Fold({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <details className="group rounded-xl border">
@@ -158,7 +184,16 @@ function Steps() {
   );
 }
 
-export function KeyModal({ keyItem, onClose }: { keyItem: VpnKey; onClose: () => void }) {
+export function KeyModal({
+  keyItem,
+  fileScope,
+  onClose
+}: {
+  keyItem: VpnKey;
+  /** Чей ключ — для ссылок на файлы; без него блока «Скачать файлом» нет. */
+  fileScope?: KeyFileScope;
+  onClose: () => void;
+}) {
   const isPhone = useMediaQuery("(max-width: 640px)");
   const disabled = keyItem.status === "suspended" || keyItem.status === "expired";
   const primaryLink = keyItem.links.find((link) => link.transport === "tcp") ?? keyItem.links[0];
@@ -199,6 +234,11 @@ export function KeyModal({ keyItem, onClose }: { keyItem: VpnKey; onClose: () =>
                     <FallbackKey key={link.transport} link={link} />
                   ))}
                 </ul>
+              </Fold>
+            )}
+            {fileScope && keyItem.status === "active" && (
+              <Fold title="Скачать файлом" hint="Xray, sing-box, Clash, текст">
+                <KeyFiles keyId={keyItem.id} scope={fileScope} />
               </Fold>
             )}
             <Fold title="Как подключиться">
