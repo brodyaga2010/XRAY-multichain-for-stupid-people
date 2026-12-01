@@ -106,7 +106,7 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: User) => void }) {
       <form className="grid gap-4" onSubmit={submit}>
         <FilterChips<AuthMode>
           label="Вход или регистрация"
-          className="w-full [&_[data-slot=tabs-list]]:w-full [&>div]:w-full"
+          fill
           value={mode}
           onChange={switchMode}
           options={[

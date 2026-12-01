@@ -100,10 +100,16 @@ export function UserKeys({
         loadTraffic={api.adminKeyTraffic}
         showHeader={false}
         headerExtra={
-          <Button variant="outline" disabled={busy} onClick={importKeys} title="Импортировать ключи с сервера">
+          // в узкой карточке — значок, чтобы фильтры, поиск и кнопки влезли в одну строку
+          <Button
+            variant="outline"
+            disabled={busy}
+            onClick={importKeys}
+            title="Импортировать ключи с сервера"
+            data-label-from="5xl"
+          >
             <Download />
-            <span className="max-xl:hidden">Импортировать с сервера</span>
-            <span className="xl:hidden">Импорт</span>
+            <span className="hidden @5xl:inline">Импортировать с сервера</span>
           </Button>
         }
         beforeList={importResult && <p className="text-sm text-muted-foreground">{importResult}</p>}

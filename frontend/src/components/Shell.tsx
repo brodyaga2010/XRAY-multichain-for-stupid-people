@@ -189,10 +189,10 @@ export function Shell({ user, onUserChange }: { user: User; onUserChange: (user:
         <header
           className={cn(
             "sticky top-0 z-30",
-            // Стекло: без фона и рамки — под шапкой только размытие, которое плавно сходит на нет книзу,
-            // поэтому границы не видно ни при развёрнутом, ни при свёрнутом меню.
+            // Стекло: без фона и рамки — под шапкой только размытие, которое плавно сходит на нет книзу
+            // и к меню слева (иначе над плавающим меню и у его скруглений виден край размытия).
             glass
-              ? "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-bottom-4 before:-z-10 before:backdrop-blur-xl before:[mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
+              ? "glass-header-blur before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-bottom-4 before:-z-10 before:backdrop-blur-xl"
               : "border-b bg-background/85 backdrop-blur"
           )}
         >

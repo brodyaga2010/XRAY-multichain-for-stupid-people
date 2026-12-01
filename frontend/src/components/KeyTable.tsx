@@ -236,7 +236,7 @@ export function KeyTable({
               // Без фильтров поиск занимает всю строку, а не жмётся вправо; с фильтрами, если не влезает
               // в их строку, уходит строкой выше.
               <div className={cn("flex min-w-0 grow basis-full gap-2", showChips && "justify-end md:basis-auto")}>
-                {search && <div className={cn("min-w-0 flex-1", showChips && "md:max-w-72 md:flex-[1_1_14rem]")}>{search}</div>}
+                {search && <div className={cn("min-w-0 flex-1", showChips && "md:w-56 md:max-w-72 md:flex-auto")}>{search}</div>}
                 {toolbarToggle}
                 {toolbarExtra}
               </div>
@@ -320,6 +320,8 @@ export function KeyTable({
                                     className={connectClass}
                                     title="Подключить"
                                     aria-label="Подключить"
+                                    // подпись видна от контейнера @2xl, уже — кнопка-значок (см. index.css)
+                                    data-label-from="2xl"
                                     onClick={() => setOpenKeyId(key.id)}
                                   >
                                     <Link2 />

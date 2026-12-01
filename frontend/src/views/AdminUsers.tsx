@@ -313,12 +313,14 @@ export function AdminUsers({
         <CardContent className="@container grid gap-4">
           <div className="flex min-w-0 flex-wrap-reverse items-center gap-3">
             <FilterChips label="Фильтр по статусу" options={filterOptions} value={filter} onChange={setFilter} />
-            {/* Не влезает в строку с фильтрами — уходит строкой выше */}
-            <div className="flex min-w-0 grow basis-full justify-end gap-2 md:basis-auto">
-              <SearchBox value={query} onChange={setQuery} placeholder="Почта, статус, роль" className="min-w-0 flex-1 md:w-72 md:flex-initial" />
-              <Button variant="outline" onClick={() => setPlansOpen(true)}>
+            {/* Не влезает в строку с фильтрами — уходит строкой выше. Базовая ширина явная: иначе перенос
+                считался бы по полной ширине поиска, а не по сжатой (10rem + значок тарифов). */}
+            <div className="flex min-w-0 grow basis-full justify-end gap-2 md:basis-48">
+              <SearchBox value={query} onChange={setQuery} placeholder="Почта, статус, роль" className="min-w-0 flex-1 md:max-w-72 md:flex-[1_1_10rem]" />
+              {/* В узком контейнере — значок, чтобы фильтры, поиск и тарифы влезли в одну строку */}
+              <Button variant="outline" onClick={() => setPlansOpen(true)} title="Тарифы" data-label-from="4xl">
                 <Tags />
-                Тарифы
+                <span className="hidden @4xl:inline">Тарифы</span>
               </Button>
             </div>
           </div>

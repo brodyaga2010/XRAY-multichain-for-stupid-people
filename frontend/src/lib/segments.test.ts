@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { segmentWidth } from "./segments";
+import { fillSegmentWidth, segmentWidth } from "./segments";
 
 describe("segmentWidth", () => {
   it.each([
@@ -14,5 +14,17 @@ describe("segmentWidth", () => {
     ["компактный: нет вариантов", [], true, 36]
   ])("%s", (_name, options, compact, want) => {
     expect(segmentWidth(options, compact)).toBe(want);
+  });
+});
+
+describe("fillSegmentWidth", () => {
+  it.each([
+    ["делит поровну", 400, 2, 64, 200],
+    ["округляет вниз — не вылезает за край", 401, 3, 64, 133],
+    ["не уже подписей", 100, 2, 90, 90],
+    ["ширина ещё не измерена", 0, 2, 90, 90],
+    ["нет вариантов", 400, 0, 44, 44]
+  ])("%s", (_name, container, count, min, want) => {
+    expect(fillSegmentWidth(container, count, min)).toBe(want);
   });
 });

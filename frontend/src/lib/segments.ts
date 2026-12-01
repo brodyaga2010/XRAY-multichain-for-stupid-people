@@ -20,3 +20,9 @@ export function segmentWidth(options: Array<{ text?: string; count?: number }>, 
   }
   return widest || size.iconPx;
 }
+
+/** Ширина сегмента, когда переключатель растянут на всю ширину блока: поровну, но не уже подписей. */
+export function fillSegmentWidth(containerPx: number, count: number, minPx: number) {
+  if (count <= 0 || containerPx <= 0) return minPx;
+  return Math.max(minPx, Math.floor(containerPx / count));
+}
