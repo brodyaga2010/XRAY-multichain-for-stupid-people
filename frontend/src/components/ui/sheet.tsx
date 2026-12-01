@@ -69,7 +69,8 @@ function SheetContent({
         {showCloseButton && (
           // Положение — на обёртке: у кнопки Glisse свой position, класс absolute на ней не сработает.
           // Центр крестика — на одной линии с заголовком шапки (py-3, строка 24px); в «Стекле» кнопка 32px.
-          <span className="absolute top-2.5 right-3 z-20 [--lg-control-size:32px] in-data-[design=glass]:top-2 in-data-[design=glass]:right-3.5">
+          // Отступ сверху и справа одинаковый — крестик симметрично вписан в скруглённый угол панели.
+          <span className="absolute top-2.5 right-2.5 z-20 [--lg-control-size:32px] in-data-[design=glass]:top-2 in-data-[design=glass]:right-2">
             <SheetPrimitive.Close data-slot="sheet-close" asChild>
               <Button variant="ghost" size="icon-sm" aria-label="Закрыть" title="Закрыть">
                 <XIcon />
