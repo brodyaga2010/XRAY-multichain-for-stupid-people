@@ -77,7 +77,8 @@ function TrafficToggle({
 
 function KeyTrafficChart({ keyId, load }: { keyId: number; load: KeyTrafficLoader }) {
   const loadKey = useCallback((days: number) => load(keyId, days), [load, keyId]);
-  return <TrafficChart load={loadKey} />;
+  // Отдельная врезка с ровными полями со всех сторон — не сливается с кнопками ключа над ней.
+  return <TrafficChart load={loadKey} className="rounded-2xl border border-border/60 bg-muted/30 p-3" />;
 }
 
 /** Переключатель вида: карточки или таблица. На узком месте таблицы нет — и переключателя тоже. */
@@ -222,20 +223,20 @@ export function KeyTable({
       <CardContent className="grid gap-4">
         {beforeList}
         {(showChips || search || toolbarExtra || toolbarToggle) && (
-          <div className="flex min-w-0 flex-col-reverse gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 flex-wrap-reverse items-center gap-3">
             {showChips && (
               <FilterChips
                 label="Фильтр по статусу"
                 options={filterOptions}
                 value={filter}
                 onChange={setFilter}
-                className="md:shrink-0"
               />
             )}
             {(search || toolbarExtra || toolbarToggle) && (
-              // Без фильтров поиск занимает всю строку, а не жмётся вправо.
-              <div className={cn("flex min-w-0 gap-2", showChips ? "md:justify-end" : "flex-1")}>
-                {search && <div className={cn("min-w-0 flex-1", showChips && "md:w-72 md:flex-initial")}>{search}</div>}
+              // Без фильтров поиск занимает всю строку, а не жмётся вправо; с фильтрами, если не влезает
+              // в их строку, уходит строкой выше.
+              <div className={cn("flex min-w-0 grow basis-full gap-2", showChips && "justify-end md:basis-auto")}>
+                {search && <div className={cn("min-w-0 flex-1", showChips && "md:max-w-72 md:flex-[1_1_14rem]")}>{search}</div>}
                 {toolbarToggle}
                 {toolbarExtra}
               </div>

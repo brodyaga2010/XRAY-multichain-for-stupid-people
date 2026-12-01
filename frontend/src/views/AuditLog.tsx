@@ -142,9 +142,9 @@ export function AuditLog({ setError }: { setError: (error: string) => void }) {
   return (
     <Card className="gap-4">
       <CardContent className="@container grid gap-3">
-        <div className="flex min-w-0 flex-col-reverse gap-3 md:flex-row md:items-center md:justify-between">
-          <FilterChips label="Тип действия" options={categories} value={category} onChange={setCategory} className="md:shrink-0" />
-          <SearchBox value={query} onChange={setQuery} placeholder="Почта, ключ" className="md:w-72" />
+        <div className="flex min-w-0 flex-wrap-reverse items-center gap-3">
+          <FilterChips label="Тип действия" options={categories} value={category} onChange={setCategory} />
+          <SearchBox value={query} onChange={setQuery} placeholder="Почта, ключ" className="min-w-0 basis-full md:ml-auto md:basis-72" />
         </div>
         {entries.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">

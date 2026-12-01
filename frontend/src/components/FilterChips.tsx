@@ -19,7 +19,7 @@ export function FilterChips<T extends string>({
   value: T;
   onChange: (value: T) => void;
   label?: string;
-  /** Мелкий шрифт и растяжка на всю ширину — для узких колонок. */
+  /** Мелкий шрифт (в «Классике» ещё и растяжка на всю ширину) — для небольших блоков и узких колонок. */
   compact?: boolean;
   className?: string;
 }) {
@@ -27,25 +27,32 @@ export function FilterChips<T extends string>({
 
   if (glass) {
     return (
-      <div className={cn("min-w-0 scrollbar-none overflow-x-auto", className)}>
+      // Прокрутка на узком экране обрезала бы линзу, которая при нажатии выходит за край сегментов:
+      // даём ей место полями и гасим их отрицательными отступами — раскладка вокруг не меняется.
+      <div className={cn("-m-3 min-w-0 scrollbar-none overflow-x-auto p-3", className)}>
         <SegmentedControl
           aria-label={label ?? "Выбор"}
           // не сжимается под ширину строки: сегменты Glisse равной ширины, иначе длинные подписи наезжают
           className="shrink-0"
+          size={compact ? "sm" : undefined}
           style={
             {
               "--lg-tab-width": `${segmentWidth(
-                options.map((item) => ({ text: typeof item.label === "string" ? item.label : undefined, count: item.count }))
+                options.map((item) => ({ text: typeof item.label === "string" ? item.label : undefined, count: item.count })),
+                compact
               )}px`
             } as CSSProperties
           }
-          size="sm"
           value={value}
           onValueChange={(next) => onChange(next as T)}
           items={options.map((item) => ({
             value: item.id,
             label: (
-              <span className="inline-flex items-center gap-1 whitespace-nowrap" title={item.title}>
+              // flex, а не inline-flex: иначе значок садится на базовую линию текста Glisse и уезжает вверх
+              <span
+                className={cn("flex items-center justify-center gap-1 whitespace-nowrap", compact && "text-xs")}
+                title={item.title}
+              >
                 {item.label}
                 {item.count !== undefined && <span className="tabular-nums opacity-55">{item.count}</span>}
               </span>

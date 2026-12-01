@@ -311,9 +311,10 @@ export function AdminUsers({
     <>
       <Card className="gap-4">
         <CardContent className="@container grid gap-4">
-          <div className="flex min-w-0 flex-col-reverse gap-3 md:flex-row md:items-center md:justify-between">
-            <FilterChips label="Фильтр по статусу" options={filterOptions} value={filter} onChange={setFilter} className="md:shrink-0" />
-            <div className="flex min-w-0 gap-2">
+          <div className="flex min-w-0 flex-wrap-reverse items-center gap-3">
+            <FilterChips label="Фильтр по статусу" options={filterOptions} value={filter} onChange={setFilter} />
+            {/* Не влезает в строку с фильтрами — уходит строкой выше */}
+            <div className="flex min-w-0 grow basis-full justify-end gap-2 md:basis-auto">
               <SearchBox value={query} onChange={setQuery} placeholder="Почта, статус, роль" className="min-w-0 flex-1 md:w-72 md:flex-initial" />
               <Button variant="outline" onClick={() => setPlansOpen(true)}>
                 <Tags />

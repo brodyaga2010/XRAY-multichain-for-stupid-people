@@ -81,7 +81,6 @@ function Button({
         className={glassLayoutClasses(className ?? undefined)}
         variant={look.variant}
         destructive={look.destructive}
-        size={look.size}
         icon={icon}
       >
         {label}

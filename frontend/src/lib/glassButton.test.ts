@@ -3,15 +3,15 @@ import { glassButtonLook, glassLayoutClasses } from "./glassButton";
 
 describe("glassButtonLook", () => {
   it.each([
-    ["основная по умолчанию", undefined, undefined, { variant: "filled", destructive: false, size: "md", iconOnly: false }],
-    ["основная", "default", "lg", { variant: "filled", destructive: false, size: "md", iconOnly: false }],
-    ["обводка — стекло", "outline", "default", { variant: "glass", destructive: false, size: "md", iconOnly: false }],
-    ["вторичная — стекло", "secondary", "sm", { variant: "glass", destructive: false, size: "sm", iconOnly: false }],
-    ["прозрачная — стекло", "ghost", "xs", { variant: "glass", destructive: false, size: "sm", iconOnly: false }],
-    ["удаление", "destructive", "default", { variant: "glass", destructive: true, size: "md", iconOnly: false }],
-    ["значок", "ghost", "icon", { variant: "glass", destructive: false, size: "md", iconOnly: true }],
-    ["маленький значок", "ghost", "icon-sm", { variant: "glass", destructive: false, size: "sm", iconOnly: true }],
-    ["большой значок", "outline", "icon-lg", { variant: "glass", destructive: false, size: "md", iconOnly: true }]
+    ["основная по умолчанию", undefined, undefined, { variant: "filled", destructive: false, iconOnly: false }],
+    ["основная", "default", "lg", { variant: "filled", destructive: false, iconOnly: false }],
+    ["обводка — стекло", "outline", "default", { variant: "glass", destructive: false, iconOnly: false }],
+    ["вторичная — стекло", "secondary", "sm", { variant: "glass", destructive: false, iconOnly: false }],
+    ["прозрачная — стекло", "ghost", "xs", { variant: "glass", destructive: false, iconOnly: false }],
+    ["удаление", "destructive", "default", { variant: "glass", destructive: true, iconOnly: false }],
+    ["значок", "ghost", "icon", { variant: "glass", destructive: false, iconOnly: true }],
+    ["маленький значок", "ghost", "icon-sm", { variant: "glass", destructive: false, iconOnly: true }],
+    ["большой значок", "outline", "icon-lg", { variant: "glass", destructive: false, iconOnly: true }]
   ] as const)("%s", (_name, variant, size, want) => {
     expect(glassButtonLook(variant, size)).toEqual(want);
   });

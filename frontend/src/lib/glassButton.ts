@@ -16,20 +16,19 @@ type ButtonSize =
 export interface GlassButtonLook {
   variant: "glass" | "filled";
   destructive: boolean;
-  size: "sm" | "md" | "lg";
   /** Кнопка-значок: круглая, без подписи. */
   iconOnly: boolean;
 }
 
-/** Основная кнопка — залитая акцентом, остальные — стекло; «destructive» — красная. */
+/**
+ * Основная кнопка — залитая акцентом, остальные — стекло; «destructive» — красная.
+ * Высоту не задаём: в «Стекле» все кнопки, поля и сегменты одной высоты (--lg-control-size в index.css).
+ */
 export function glassButtonLook(variant: ButtonVariant, size: ButtonSize): GlassButtonLook {
-  const iconOnly = typeof size === "string" && size.startsWith("icon");
-  const small = size === "xs" || size === "sm" || size === "icon-xs" || size === "icon-sm";
   return {
     variant: (variant ?? "default") === "default" ? "filled" : "glass",
     destructive: variant === "destructive",
-    size: small ? "sm" : "md",
-    iconOnly
+    iconOnly: typeof size === "string" && size.startsWith("icon")
   };
 }
 

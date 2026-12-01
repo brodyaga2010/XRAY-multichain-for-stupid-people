@@ -188,8 +188,12 @@ export function Shell({ user, onUserChange }: { user: User; onUserChange: (user:
       <div className="flex min-w-0 flex-1 flex-col">
         <header
           className={cn(
-            "sticky top-0 z-30 backdrop-blur",
-            glass ? "bg-background/20 backdrop-saturate-150" : "border-b bg-background/85"
+            "sticky top-0 z-30",
+            // Стекло: без фона и рамки — под шапкой только размытие, которое плавно сходит на нет книзу,
+            // поэтому границы не видно ни при развёрнутом, ни при свёрнутом меню.
+            glass
+              ? "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-bottom-4 before:-z-10 before:backdrop-blur-xl before:[mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
+              : "border-b bg-background/85 backdrop-blur"
           )}
         >
           <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 md:px-6">

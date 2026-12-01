@@ -74,7 +74,7 @@ export function Profile({ user, onLogout }: { user: User; onLogout: () => void }
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="grid">
                 <span className="text-sm font-medium">Оформление</span>
-                <span className="text-xs text-muted-foreground">Стекло или прежний вид — запоминается в этом браузере</span>
+                <span className="text-xs text-muted-foreground">Стекло или прежний вид</span>
               </div>
               <DesignToggle />
             </div>

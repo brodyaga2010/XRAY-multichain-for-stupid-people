@@ -69,7 +69,8 @@ function DialogContent({
         {children}
         {showCloseButton && (
           // Положение — на обёртке: у кнопки Glisse свой position, класс absolute на ней не сработает.
-          <span className="absolute top-2 right-2">
+          // Центр крестика — на первой строке шапки (поля окна 20px); в «Стекле» кнопка 32px.
+          <span className="absolute top-4 right-4 [--lg-control-size:32px] in-data-[design=glass]:top-3.5 in-data-[design=glass]:right-3.5">
             <DialogPrimitive.Close data-slot="dialog-close" asChild>
               <Button variant="ghost" size="icon-sm" aria-label="Закрыть" title="Закрыть">
                 <XIcon />

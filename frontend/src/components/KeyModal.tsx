@@ -111,14 +111,14 @@ function FallbackKey({ link }: { link: KeyLink }) {
 /** Файлы ключа для приложений, которые импортируют профиль из файла. */
 function KeyFiles({ keyId, scope }: { keyId: number; scope: KeyFileScope }) {
   return (
-    <ul className="grid divide-y">
+    <ul className="grid grid-cols-[minmax(0,1fr)] divide-y">
       {keyFileFormats.map((item) => (
         <li key={item.format} className="flex items-center gap-2 py-3 first:pt-0 last:pb-0">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">
               {item.title} <span className="font-normal text-muted-foreground">{item.ext}</span>
             </p>
-            <p className="truncate text-xs text-muted-foreground" title={item.apps}>
+            <p className="text-xs text-muted-foreground">
               {item.apps}
             </p>
           </div>
@@ -143,7 +143,7 @@ function Fold({ title, hint, children }: { title: string; hint?: string; childre
         </span>
         <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
-      <div className="grid gap-3 border-t px-4 py-3">{children}</div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 border-t px-4 py-3">{children}</div>
     </details>
   );
 }
@@ -203,7 +203,8 @@ export function KeyModal({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         className={cn(
-          "max-h-[90dvh] gap-3 overflow-y-auto p-5 sm:max-w-xl",
+          // minmax(0,1fr): строки с truncate не распирают окно шире экрана
+          "max-h-[90dvh] grid-cols-[minmax(0,1fr)] gap-3 overflow-y-auto p-5 sm:max-w-xl",
           // на телефоне — панель снизу экрана
           "max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
         )}
@@ -229,7 +230,7 @@ export function KeyModal({
             )}
             {fallbackLinks.length > 0 && (
               <Fold title="Запасные ключи" hint={fallbackLinks.map(transportName).join(", ")}>
-                <ul className="grid divide-y">
+                <ul className="grid grid-cols-[minmax(0,1fr)] divide-y">
                   {fallbackLinks.map((link) => (
                     <FallbackKey key={link.transport} link={link} />
                   ))}
