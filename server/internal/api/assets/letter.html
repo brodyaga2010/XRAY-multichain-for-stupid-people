@@ -1,0 +1,41 @@
+<!doctype html>
+{{- /*
+  Письмо в стиле «Стекла», тёмная тема. Почтовики не умеют backdrop-filter и oklch, поэтому стекло
+  нарисовано полупрозрачной карточкой с рамкой и бликом поверх цветных пятен (radial-gradient);
+  к низу пятна гаснут в цвет фона, чтобы под письмом не было ступеньки.
+  Каждое свойство идёт сначала сплошным цветом, потом прозрачным: старые клиенты (Outlook) берут
+  первое и показывают аккуратную тёмную карточку, остальные — стекло. Цвета — из темы кабинета.
+*/ -}}
+<html lang="ru" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>{{.Subject}}</title>
+<style>
+:root{color-scheme:dark;supported-color-schemes:dark}
+@media (max-width:520px){.wrap{padding:24px 12px!important}.card{padding:26px 22px!important}}
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#04100d" bgcolor="#04100d">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#04100d" style="border-collapse:collapse;background-color:#04100d;background-image:linear-gradient(180deg,rgba(4,16,13,0) 70%,#04100d 100%),radial-gradient(circle at 12% 8%,rgba(0,129,81,0.6),rgba(0,129,81,0) 42%),radial-gradient(circle at 92% 6%,rgba(0,106,148,0.55),rgba(0,106,148,0) 40%),radial-gradient(circle at 84% 78%,rgba(95,56,167,0.55),rgba(95,56,167,0) 44%)">
+<tr><td class="wrap" align="center" style="padding:56px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;border-collapse:separate">
+<tr><td class="card" bgcolor="#0f1815" style="background-color:#0f1815;background-color:rgba(20,29,25,0.72);background-image:linear-gradient(180deg,rgba(255,255,255,0.07),rgba(255,255,255,0) 40%);border:1px solid #26302c;border:1px solid rgba(255,255,255,0.13);border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.14),0 24px 60px -20px rgba(0,0,0,0.6);padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#edf1ef">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;border-collapse:collapse"><tr>
+<td style="vertical-align:middle"><img src="cid:logo" width="40" height="40" alt="" style="display:block;border:0;border-radius:12px"></td>
+<td style="vertical-align:middle;padding-left:12px;font-size:16px;font-weight:600;color:#edf1ef">{{.Site}}</td>
+</tr></table>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#edf1ef">Здравствуйте!</p>
+<p style="margin:0 0 28px;font-size:15px;line-height:1.55;color:#edf1ef">{{.Intro}}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;border-collapse:separate"><tr>
+<td bgcolor="#39bf89" style="border-radius:999px;background-color:#39bf89;background-image:linear-gradient(180deg,rgba(255,255,255,0.3),rgba(255,255,255,0) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.4),0 8px 24px -8px rgba(57,191,137,0.55)"><a href="{{.Link}}" style="display:inline-block;padding:12px 26px;border-radius:999px;color:#02130c;font-size:15px;font-weight:600;line-height:1.2;text-decoration:none">{{.Button}}</a></td>
+</tr></table>
+<p style="margin:0 0 20px;font-size:13px;line-height:1.55;color:#98a19c">{{.Outro}}</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid #1f2925;border-top:1px solid rgba(255,255,255,0.09);font-size:12px;line-height:1.55;color:#7f8984;word-break:break-all">Если кнопка не открывается, скопируйте ссылку:<br><a href="{{.Link}}" style="color:#39bf89;text-decoration:none">{{.Link}}</a></p>
+</td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>
