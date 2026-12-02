@@ -228,11 +228,20 @@ html[data-design="glass"].dark {
     background: var(--background);
   }
 
-  /* Фон из цветных пятен; закреплён, чтобы при прокрутке стекло «плыло» над ним. */
+  /* Фон из цветных пятен; закреплён, чтобы при прокрутке стекло «плыло» над ним.
+     Размер задан от большого вьюпорта (lvh) и привязан к левому верхнему углу: когда браузер
+     на телефоне прячет адресную строку, слой не меняет размер и пятна не прыгают. Отдельный
+     слой композитора — чтобы при прокрутке его не перерисовывать. */
   html[data-design="glass"] body::before {
     content: "";
     position: fixed;
-    inset: -10vmax;
+    top: -10vmax;
+    left: -10vmax;
+    width: calc(100vw + 20vmax);
+    height: calc(100vh + 20vmax);
+    height: calc(100lvh + 20vmax);
+    transform: translateZ(0);
+    will-change: transform;
     z-index: -1;
     pointer-events: none;
     background:
@@ -365,6 +374,33 @@ html[data-design="glass"] {
   /* Таблицы внутри стеклянных панелей: без глухой заливки, мягкие разделители */
   [data-slot="table-header"] {
     background-color: oklch(1 0 0 / 22%);
+  }
+
+  /* Телефоны и планшеты: при прокрутке размытие пересчитывается на каждом кадре, а слабые
+     видеочипы (особенно на Android) на этом теряют кадры. Убираем то, чего на глаз не видно. */
+  @media (pointer: coarse) {
+    /* Преломление Glisse — SVG-фильтр в backdrop-filter. Safari его не выполняет вовсе, а Chrome
+       гоняет на каждом кадре под шапкой и нижней панелью. Остаётся обычное матовое стекло. */
+    [style*="glisse-backdrop"] {
+      --lg-filter: var(--lg-finish, saturate(1.5)) !important;
+    }
+    /* Под карточками, полями и кнопками-ссылками только плавный фон — размывать там нечего */
+    .glass-card,
+    [data-slot="input"],
+    [data-slot="native-select"],
+    a[data-slot="button"] {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    /* Под шапкой едет содержимое — размытие оставляем, но легче и с одной маской (меню слева нет) */
+    .glass-header-blur::before {
+      --tw-backdrop-blur: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      mask-image: linear-gradient(to bottom, black 55%, transparent);
+      mask-composite: add;
+      -webkit-mask-composite: source-over;
+    }
   }
 }
 
