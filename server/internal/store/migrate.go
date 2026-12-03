@@ -13,6 +13,7 @@ const (
 	revisionTraffic = "0004_traffic_daily"
 	revisionPlans   = "0005_subscriptions"
 	revisionEmail   = "0006_email"
+	revisionSubMail = "0007_subscription_mails"
 )
 
 // Схема, идентичная результату alembic 0001 + 0002 (как её создаёт SQLAlchemy на SQLite).
@@ -93,6 +94,7 @@ var migrations = []migration{
 	{revisionMonitor, revisionTraffic, upgradeTo0004},
 	{revisionTraffic, revisionPlans, upgradeTo0005},
 	{revisionPlans, revisionEmail, upgradeTo0006},
+	{revisionEmail, revisionSubMail, upgradeTo0007},
 }
 
 // LatestRevision — актуальная версия схемы.
@@ -168,6 +170,19 @@ var upgradeTo0006 = []string{
 	FOREIGN KEY(user_id) REFERENCES users (id)
 )`,
 	`CREATE INDEX ix_email_tokens_user_id ON email_tokens (user_id)`,
+}
+
+// 0007: какие письма о сроке подписки уже ушли. Ключ — срок, о котором письмо: после продления срок
+// другой, и письма о нём уйдут снова.
+var upgradeTo0007 = []string{
+	`CREATE TABLE subscription_mails (
+	user_id INTEGER NOT NULL,
+	kind VARCHAR(16) NOT NULL,
+	paid_until DATETIME NOT NULL,
+	sent_at DATETIME NOT NULL,
+	PRIMARY KEY (user_id, kind, paid_until),
+	FOREIGN KEY(user_id) REFERENCES users (id)
+)`,
 }
 
 // Migrate приводит базу к последней версии. Идемпотентна.

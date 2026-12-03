@@ -14,17 +14,22 @@ const subscriptionCheckInterval = time.Minute
 
 type subscriptionExpirer interface {
 	ExpireSubscriptions(ctx context.Context) ([]api.ExpiredSubscription, error)
+	SendSubscriptionMails(ctx context.Context, now time.Time) (int, error)
 }
 
 type alerter interface {
 	Alert(ctx context.Context, text string)
 }
 
-// expireSubscriptions отключает ключи истёкших подписок и сообщает администратору (если есть бот).
+// expireSubscriptions отключает ключи истёкших подписок, сообщает администратору (если есть бот)
+// и пишет пользователям о скором и наступившем окончании подписки.
 func expireSubscriptions(ctx context.Context, app subscriptionExpirer, notify alerter) {
 	expired, err := app.ExpireSubscriptions(ctx)
 	if err != nil && ctx.Err() == nil {
 		slog.Warn("проверка подписок", "error", err)
+	}
+	if _, err := app.SendSubscriptionMails(ctx, time.Now()); err != nil && ctx.Err() == nil {
+		slog.Warn("письма о подписке", "error", err)
 	}
 	for _, e := range expired {
 		slog.Info("подписка закончилась", "email", e.Email, "keys_disabled", e.KeysDisabled)
