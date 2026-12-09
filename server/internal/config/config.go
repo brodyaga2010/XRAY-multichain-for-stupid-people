@@ -75,6 +75,10 @@ type Config struct {
 	// MonitorAutoRestartMinutes — при подтверждённом сбое цепочки перезапускать Xray не чаще раза
 	// в столько минут; 0 — не перезапускать.
 	MonitorAutoRestartMinutes int
+	// MonitorSlowAlertMs — предупреждать администраторов, если за MonitorSlowAlertMinutes хотя бы четверть
+	// запросов через цепочку не быстрее этого; 0 — не предупреждать.
+	MonitorSlowAlertMs      int
+	MonitorSlowAlertMinutes int
 
 	// Ежедневная копия базы в чат администратора Telegram: час по местному времени (TZ); -1 — выключено.
 	BackupHour int
@@ -129,6 +133,8 @@ func Defaults() Config {
 		MonitorChainSlowMs:        3000,
 		MonitorExitSlowMs:         300,
 		MonitorAutoRestartMinutes: 30,
+		MonitorSlowAlertMs:        500,
+		MonitorSlowAlertMinutes:   30,
 		BackupHour:                4,
 		SMTPPort:                  465,
 	}
@@ -218,6 +224,8 @@ func Load(lookup Lookup) (*Config, error) {
 	num(&cfg.MonitorChainSlowMs, "MONITOR_CHAIN_SLOW_MS")
 	num(&cfg.MonitorExitSlowMs, "MONITOR_EXIT_SLOW_MS")
 	num(&cfg.MonitorAutoRestartMinutes, "MONITOR_AUTO_RESTART_MINUTES")
+	num(&cfg.MonitorSlowAlertMs, "MONITOR_SLOW_ALERT_MS")
+	num(&cfg.MonitorSlowAlertMinutes, "MONITOR_SLOW_ALERT_MINUTES")
 	num(&cfg.BackupHour, "BACKUP_HOUR")
 	str(&cfg.SMTPHost, "SMTP_HOST")
 	num(&cfg.SMTPPort, "SMTP_PORT")

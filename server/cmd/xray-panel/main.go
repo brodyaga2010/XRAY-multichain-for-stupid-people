@@ -284,6 +284,23 @@ func newMonitor(cfg *config.Config, manager *xray.Manager) *monitor.Monitor {
 	return mon
 }
 
+// slowRecoverWindow — за какой срок медленных запросов должно стать меньше четверти для «снова в норме».
+const slowRecoverWindow = 10 * time.Minute
+
+// slowWatch — предупреждение о долгой высокой задержке цепочки; nil — выключено (MONITOR_SLOW_ALERT_MS=0).
+// Только администраторам: это сигнал разбираться с сетью, а не тревога для общего чата.
+func slowWatch(cfg *config.Config, admins monitor.Notifier) *monitor.SlowWatch {
+	if cfg.MonitorSlowAlertMs <= 0 || cfg.MonitorSlowAlertMinutes <= 0 {
+		return nil
+	}
+	return &monitor.SlowWatch{
+		Threshold: time.Duration(cfg.MonitorSlowAlertMs) * time.Millisecond,
+		Window:    time.Duration(cfg.MonitorSlowAlertMinutes) * time.Minute,
+		Recover:   slowRecoverWindow,
+		Notifier:  admins,
+	}
+}
+
 // monitorDeps — откуда проверки берут данные; в dry_run Xray нет, остаются только диск и память.
 func monitorDeps(cfg *config.Config, manager *xray.Manager) monitor.Deps {
 	d := monitor.Deps{DataDir: "."}
@@ -365,6 +382,9 @@ func startBot(ctx context.Context, cfg *config.Config, app *api.App, mon *monito
 	if mon != nil { // без проверки в интерфейс попал бы типизированный nil
 		bot.SetStatusSource(mon)
 		mon.SetNotifier(bot)
+		if w := slowWatch(cfg, bot.AdminAlerts()); w != nil {
+			mon.SetSlowWatch(w)
+		}
 	}
 	go func() {
 		defer close(done)

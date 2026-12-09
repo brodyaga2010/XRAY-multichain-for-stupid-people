@@ -108,6 +108,8 @@ type Monitor struct {
 	persist   Persister
 	recovery  *Recovery
 	recovered time.Time // когда последний раз выполнялось действие Recovery
+	slowWatch *SlowWatch
+	slow      slowState
 	log       *slog.Logger
 	now       func() time.Time
 
@@ -203,6 +205,7 @@ func (m *Monitor) RunOnce(ctx context.Context) {
 	}
 	m.checkedAt = now
 	recovery := m.dueRecovery(now)
+	slowNotifier, slowText := m.checkSlow(now)
 	notifier, persist := m.notifier, m.persist
 	points, incidents := m.newPoints, m.newIncidents
 	m.newPoints, m.newIncidents = nil, nil
@@ -225,6 +228,10 @@ func (m *Monitor) RunOnce(ctx context.Context) {
 		if notifier != nil {
 			notifier.Alert(ctx, msg)
 		}
+	}
+	if slowText != "" {
+		m.log.Warn("мониторинг", "событие", slowText)
+		alertSlow(ctx, slowNotifier, slowText)
 	}
 }
 
