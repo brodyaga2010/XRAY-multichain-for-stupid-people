@@ -20,6 +20,8 @@ const actionLabels: Record<string, string> = {
   "user.approve": "Пользователь подтверждён",
   "user.suspend": "Пользователь заблокирован",
   "user.restore": "Пользователь восстановлен",
+  "user.role_grant": "Выданы права админа",
+  "user.role_revoke": "Забраны права админа",
   "user.limit_update": "Изменён лимит",
   "user.password_change": "Смена пароля",
   "auth.password_reset": "Пароль сброшен по почте",

@@ -22,6 +22,8 @@ export interface User {
   id: number;
   email: string;
   role: UserRole;
+  /** Владелец панели: только он выдаёт и забирает права администратора. */
+  is_owner: boolean;
   status: UserStatus;
   key_limit: number;
   /** Тариф; null — без тарифа. */
@@ -189,6 +191,8 @@ export const api = {
   approveUser: (userId: number) => request<User>(`/admin/users/${userId}/approve`, { method: "POST" }),
   suspendUser: (userId: number) => request<User>(`/admin/users/${userId}/suspend`, { method: "POST" }),
   restoreUser: (userId: number) => request<User>(`/admin/users/${userId}/restore`, { method: "POST" }),
+  updateRole: (userId: number, role: UserRole) =>
+    request<User>(`/admin/users/${userId}/role`, { method: "PATCH", body: JSON.stringify({ role }) }),
   updateLimit: (userId: number, key_limit: number) =>
     request<User>(`/admin/users/${userId}/limits`, {
       method: "PATCH",

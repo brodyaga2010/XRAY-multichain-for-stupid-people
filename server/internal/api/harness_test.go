@@ -170,6 +170,7 @@ func (e *env) makeUser(email string, opts ...func(*store.User)) *store.User {
 }
 
 func asAdmin(u *store.User)                 { u.Role = store.RoleAdmin; u.KeyLimit = 100 }
+func asOwner(u *store.User)                 { asAdmin(u); u.IsOwner = true }
 func withStatus(s string) func(*store.User) { return func(u *store.User) { u.Status = s } }
 func withLimit(n int) func(*store.User)     { return func(u *store.User) { u.KeyLimit = n } }
 

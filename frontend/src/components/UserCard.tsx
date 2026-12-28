@@ -1,10 +1,12 @@
 import { FormEvent, useCallback, useState } from "react";
+import { ShieldMinus, ShieldPlus } from "lucide-react";
 import { api, Plan, SubscriptionChange, User, VpnKey } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { roleLabel } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import { formatBytes, formatDate, formatSeen } from "@/utils";
 import { CreateKeyForm } from "./CreateKeyForm";
@@ -18,10 +20,13 @@ export function UserCard({
   user,
   keys,
   isSelf,
+  locked,
+  roleAction,
   className,
   onApprove,
   onSuspend,
   onRestore,
+  onChangeRole,
   onSaveLimit,
   onCreateKey,
   plans,
@@ -30,10 +35,15 @@ export function UserCard({
   user: User;
   keys: VpnKey[];
   isSelf: boolean;
+  /** Аккаунт владельца открыт другим администратором: смотреть можно, менять нельзя. */
+  locked: boolean;
+  /** Что текущий администратор может сделать с правами этого пользователя. */
+  roleAction: "grant" | "revoke" | null;
   className?: string;
   onApprove: () => void;
   onSuspend: () => void;
   onRestore: () => void;
+  onChangeRole: () => void;
   onSaveLimit: (value: number) => Promise<void>;
   onCreateKey: (name: string) => Promise<void>;
   plans: Plan[];
@@ -70,19 +80,25 @@ export function UserCard({
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <StatusBadge status={user.status} kind="user" />
               <span>
-                {user.role === "admin" ? "Администратор" : "Пользователь"}
+                {roleLabel(user)}
                 {isSelf && " (вы)"} · с {formatDate(user.created_at)}
               </span>
               {!user.email_verified && <span className="text-warning-foreground">почта не подтверждена</span>}
             </div>
           </div>
-          <div className="flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
+          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
             {user.status === "pending" && (
               <Button size="lg" onClick={onApprove}>
                 Подтвердить
               </Button>
             )}
-            {!isSelf && user.status !== "suspended" && (
+            {roleAction && (
+              <Button variant="outline" size="lg" onClick={onChangeRole}>
+                {roleAction === "grant" ? <ShieldPlus /> : <ShieldMinus />}
+                {roleAction === "grant" ? "Сделать админом" : "Забрать админку"}
+              </Button>
+            )}
+            {!isSelf && !locked && user.status !== "suspended" && (
               <Button variant="destructive" size="lg" onClick={onSuspend}>
                 {user.status === "pending" ? "Отклонить" : "Заблокировать"}
               </Button>
@@ -121,34 +137,42 @@ export function UserCard({
           ))}
         </dl>
 
-        <SubscriptionForm
-          key={`${user.id}-${user.paid_until}`}
-          user={user}
-          plans={plans}
-          onChange={onChangeSubscription}
-        />
+        {locked ? (
+          <p className="text-sm text-muted-foreground">Аккаунт владельца может менять только он сам.</p>
+        ) : (
+          <SubscriptionForm
+            key={`${user.id}-${user.paid_until}`}
+            user={user}
+            plans={plans}
+            onChange={onChangeSubscription}
+          />
+        )}
 
         <Separator />
 
         <TrafficChart load={loadTraffic} />
 
-        <Separator />
+        {!locked && (
+          <>
+            <Separator />
 
-        <div className="grid gap-5 sm:grid-cols-[200px_minmax(0,1fr)]">
-          <LimitForm key={`${user.id}-${user.key_limit}`} user={user} onSave={onSaveLimit} />
-          <div className="grid content-start gap-2">
-            <Label>Новый ключ</Label>
-            {user.status === "approved" && !user.subscription_active ? (
-              <p className="text-sm leading-9 text-muted-foreground">Подписка закончилась — сначала продлите.</p>
-            ) : user.status === "approved" ? (
-              <CreateKeyForm key={user.id} placeholder="Название устройства" submitLabel="Добавить" onCreate={onCreateKey} />
-            ) : (
-              <p className="text-sm leading-9 text-muted-foreground">
-                {user.status === "pending" ? "Сначала подтвердите аккаунт." : "Сначала восстановите аккаунт."}
-              </p>
-            )}
-          </div>
-        </div>
+            <div className="grid gap-5 sm:grid-cols-[200px_minmax(0,1fr)]">
+              <LimitForm key={`${user.id}-${user.key_limit}`} user={user} onSave={onSaveLimit} />
+              <div className="grid content-start gap-2">
+                <Label>Новый ключ</Label>
+                {user.status === "approved" && !user.subscription_active ? (
+                  <p className="text-sm leading-9 text-muted-foreground">Подписка закончилась — сначала продлите.</p>
+                ) : user.status === "approved" ? (
+                  <CreateKeyForm key={user.id} placeholder="Название устройства" submitLabel="Добавить" onCreate={onCreateKey} />
+                ) : (
+                  <p className="text-sm leading-9 text-muted-foreground">
+                    {user.status === "pending" ? "Сначала подтвердите аккаунт." : "Сначала восстановите аккаунт."}
+                  </p>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );

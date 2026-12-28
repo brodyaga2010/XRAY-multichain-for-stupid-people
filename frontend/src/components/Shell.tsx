@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAutoRefresh } from "@/hooks";
 import { useGlass } from "@/lib/design";
+import { roleLabel } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import { pathForView, viewFromPath } from "@/routes";
 import { AppView } from "@/types";
@@ -99,8 +100,14 @@ export function Shell({ user, onUserChange }: { user: User; onUserChange: (user:
   }
 
   // Адрес всегда соответствует разделу; «Назад»/«Вперёд» в браузере переключают разделы.
+  // Права администратора могут забрать при открытом кабинете: раздел не для этой роли сменяется разделом по умолчанию.
   useEffect(() => {
-    const canonical = pathForView(view, isAdmin);
+    const allowed = viewFromPath(pathForView(view, isAdmin), isAdmin);
+    if (allowed !== view) {
+      setView(allowed);
+      setError("");
+    }
+    const canonical = pathForView(allowed, isAdmin);
     if (window.location.pathname !== canonical) {
       window.history.replaceState(null, "", canonical + window.location.search + window.location.hash);
     }
@@ -211,7 +218,7 @@ export function Shell({ user, onUserChange }: { user: User; onUserChange: (user:
                   <DropdownMenuLabel className="grid gap-0.5">
                     <span className="truncate text-sm font-medium text-foreground">{user.email}</span>
                     <span className="text-xs font-normal text-muted-foreground">
-                      {isAdmin ? "Администратор" : "Пользователь"}
+                      {roleLabel(user)}
                     </span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />

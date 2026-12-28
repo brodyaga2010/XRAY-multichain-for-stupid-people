@@ -6,6 +6,7 @@ const user = (id: number, status: UserStatus, day: number): User => ({
   id,
   email: `u${id}@example.com`,
   role: "user",
+  is_owner: false,
   status,
   key_limit: 2,
   plan_id: null,

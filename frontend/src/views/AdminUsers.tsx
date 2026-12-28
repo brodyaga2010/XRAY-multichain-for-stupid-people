@@ -19,6 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAutoRefresh, useMediaQuery } from "@/hooks";
 import { SortColumn, timeOf, useSort } from "@/lib/sort";
 import { paidUntilOrder } from "@/lib/subscription";
+import { canManage, roleAction, roleLabel } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import { formatBytes, formatDate, formatSeen, matchesSearch } from "@/utils";
 
@@ -80,15 +81,16 @@ function toRows(users: User[], keys: VpnKey[]): UserRow[] {
 
 /** Кому из выбранных подходит действие: подтвердить — ждущих, восстановить — заблокированных,
  *  заблокировать — всех, кроме уже заблокированных и самого администратора;
- *  продлить — не ждущих, у кого подписка не бессрочная. */
-function bulkTargets(users: User[], action: BulkAction, selfId: number) {
+ *  продлить — не ждущих, у кого подписка не бессрочная. Владельца другие администраторы не меняют. */
+function bulkTargets(all: User[], action: BulkAction, self: User) {
+  const users = all.filter((user) => canManage(self, user));
   switch (action) {
     case "approve":
       return users.filter((user) => user.status === "pending");
     case "restore":
       return users.filter((user) => user.status === "suspended");
     case "suspend":
-      return users.filter((user) => user.status !== "suspended" && user.id !== selfId);
+      return users.filter((user) => user.status !== "suspended" && user.id !== self.id);
     case "extend":
       return users.filter((user) => user.status !== "pending" && user.paid_until !== null);
   }
@@ -148,10 +150,10 @@ export function AdminUsers({
   // Выбор действует только на видимых: сменили фильтр или поиск — скрытые снимаются.
   const checkedUsers = sorted.filter((user) => checked.has(user.id));
   const allChecked = sorted.length > 0 && checkedUsers.length === sorted.length;
-  const toApprove = bulkTargets(checkedUsers, "approve", currentUser.id);
-  const toSuspend = bulkTargets(checkedUsers, "suspend", currentUser.id);
-  const toRestore = bulkTargets(checkedUsers, "restore", currentUser.id);
-  const toExtend = bulkTargets(checkedUsers, "extend", currentUser.id);
+  const toApprove = bulkTargets(checkedUsers, "approve", currentUser);
+  const toSuspend = bulkTargets(checkedUsers, "suspend", currentUser);
+  const toRestore = bulkTargets(checkedUsers, "restore", currentUser);
+  const toExtend = bulkTargets(checkedUsers, "extend", currentUser);
   const onlyPendingToSuspend = toSuspend.every((user) => user.status === "pending");
 
   const openUser = users.find((user) => user.id === openId) ?? null;
@@ -225,6 +227,27 @@ export function AdminUsers({
     await mutate(() => api.suspendUser(user.id));
   }
 
+  async function changeRole(user: User) {
+    const grant = roleAction(currentUser, user) === "grant";
+    const ok = await confirm(
+      grant
+        ? {
+            title: `Сделать ${user.email} администратором?`,
+            description:
+              "Он увидит всех пользователей и их ключи, сможет блокировать, менять подписки и тарифы. Менять ваш аккаунт и раздавать права он не сможет." +
+              (user.email_verified ? "" : " Внимание: почта этого пользователя не подтверждена."),
+            action: "Сделать админом"
+          }
+        : {
+            title: `Забрать права администратора у ${user.email}?`,
+            description: "Доступ к управлению пропадёт сразу. Его ключи и подписка останутся.",
+            action: "Забрать",
+            destructive: true
+          }
+    );
+    if (ok) await mutate(() => api.updateRole(user.id, grant ? "admin" : "user"), "Не удалось изменить права");
+  }
+
   async function runBulk(action: BulkAction, targets: User[]) {
     if (targets.length === 0) return;
     if (action === "suspend" && !(await confirmSuspend(targets))) return;
@@ -293,7 +316,7 @@ export function AdminUsers({
   const planName = (user: User) => plans.find((plan) => plan.id === user.plan_id)?.name ?? null;
 
   const userNote = (user: UserRow) =>
-    user.id === currentUser.id ? "это вы" : user.role === "admin" ? "администратор" : null;
+    user.id === currentUser.id ? "это вы" : user.role === "admin" ? roleLabel(user).toLowerCase() : null;
 
   const activity = (user: UserRow) =>
     user.online > 0 ? (
@@ -556,6 +579,9 @@ export function AdminUsers({
                 user={openUser}
                 keys={openKeys}
                 isSelf={openUser.id === currentUser.id}
+                locked={!canManage(currentUser, openUser)}
+                roleAction={roleAction(currentUser, openUser)}
+                onChangeRole={() => changeRole(openUser)}
                 onApprove={() => mutate(() => api.approveUser(openUser.id))}
                 onSuspend={() => suspend(openUser)}
                 onRestore={() => mutate(() => api.restoreUser(openUser.id))}

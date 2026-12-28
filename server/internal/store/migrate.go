@@ -14,6 +14,7 @@ const (
 	revisionPlans   = "0005_subscriptions"
 	revisionEmail   = "0006_email"
 	revisionSubMail = "0007_subscription_mails"
+	revisionOwner   = "0008_owner"
 )
 
 // Схема, идентичная результату alembic 0001 + 0002 (как её создаёт SQLAlchemy на SQLite).
@@ -95,6 +96,7 @@ var migrations = []migration{
 	{revisionTraffic, revisionPlans, upgradeTo0005},
 	{revisionPlans, revisionEmail, upgradeTo0006},
 	{revisionEmail, revisionSubMail, upgradeTo0007},
+	{revisionSubMail, revisionOwner, upgradeTo0008},
 }
 
 // LatestRevision — актуальная версия схемы.
@@ -183,6 +185,14 @@ var upgradeTo0007 = []string{
 	PRIMARY KEY (user_id, kind, paid_until),
 	FOREIGN KEY(user_id) REFERENCES users (id)
 )`,
+}
+
+// 0008: владелец панели — единственный, кто выдаёт и забирает права администратора. Им становится
+// первый администратор; частичный уникальный индекс не даёт завести второго.
+var upgradeTo0008 = []string{
+	`ALTER TABLE users ADD COLUMN is_owner BOOLEAN DEFAULT 0 NOT NULL`,
+	`UPDATE users SET is_owner = 1 WHERE id = (SELECT MIN(id) FROM users WHERE role = 'admin')`,
+	`CREATE UNIQUE INDEX uq_users_owner ON users (is_owner) WHERE is_owner = 1`,
 }
 
 // Migrate приводит базу к последней версии. Идемпотентна.

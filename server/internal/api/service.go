@@ -272,7 +272,8 @@ func (a *App) isOnline(key *store.VpnKey, now time.Time) bool {
 	return now.Sub(*key.LastSeenAt) <= time.Duration(a.cfg.OnlineWindowSeconds)*time.Second
 }
 
-// SeedAdmin создаёт администратора из ADMIN_EMAIL/ADMIN_PASSWORD, если его ещё нет.
+// SeedAdmin создаёт администратора из ADMIN_EMAIL/ADMIN_PASSWORD, если его ещё нет. Первый такой
+// администратор становится владельцем панели.
 func SeedAdmin(ctx context.Context, st *store.Store, email, password string) (bool, error) {
 	if email == "" || password == "" {
 		return false, nil
@@ -283,11 +284,16 @@ func SeedAdmin(ctx context.Context, st *store.Store, email, password string) (bo
 	} else if !errors.Is(err, store.ErrNotFound) {
 		return false, err
 	}
+	_, err := st.Owner(ctx)
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		return false, err
+	}
+	isOwner := err != nil
 	hash, err := auth.HashPassword(password)
 	if err != nil {
 		return false, err
 	}
-	user := &store.User{Email: email, PasswordHash: hash, Role: store.RoleAdmin, Status: store.UserApproved, KeyLimit: 100}
+	user := &store.User{Email: email, PasswordHash: hash, Role: store.RoleAdmin, IsOwner: isOwner, Status: store.UserApproved, KeyLimit: 100}
 	if err := st.CreateUser(ctx, user); err != nil {
 		if errors.Is(err, store.ErrConflict) {
 			return false, nil
@@ -356,9 +362,11 @@ func (a *App) keyOut(key *store.VpnKey, ownerEmail *string) keyOut {
 }
 
 type userOut struct {
-	ID        int64     `json:"id"`
-	Email     string    `json:"email"`
-	Role      string    `json:"role"`
+	ID    int64  `json:"id"`
+	Email string `json:"email"`
+	Role  string `json:"role"`
+	// IsOwner — владелец панели: только он выдаёт и забирает права администратора.
+	IsOwner   bool      `json:"is_owner"`
 	Status    string    `json:"status"`
 	KeyLimit  int       `json:"key_limit"`
 	PlanID    *int64    `json:"plan_id"`
@@ -372,7 +380,7 @@ type userOut struct {
 
 func toUserOut(u *store.User) userOut {
 	return userOut{
-		ID: u.ID, Email: u.Email, Role: u.Role, Status: u.Status, KeyLimit: u.KeyLimit, PlanID: u.PlanID,
+		ID: u.ID, Email: u.Email, Role: u.Role, IsOwner: u.IsOwner, Status: u.Status, KeyLimit: u.KeyLimit, PlanID: u.PlanID,
 		PaidUntil: toJSONTime(u.PaidUntil), SubscriptionActive: u.SubscriptionActive(time.Now()),
 		EmailVerified: u.EmailVerifiedAt != nil, CreatedAt: jsonTime{u.CreatedAt},
 	}

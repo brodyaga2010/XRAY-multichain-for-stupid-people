@@ -32,14 +32,18 @@ type bulkOut struct {
 // bulkApplies — подходит ли действие пользователю: подтвердить — ждущих, восстановить — заблокированных,
 // заблокировать — всех, кроме уже заблокированных и самого администратора;
 // продлить — подтверждённых и заблокированных с ограниченным сроком (бессрочных не трогаем).
-func bulkApplies(action string, user *store.User, adminID int64) bool {
+// Владельца другие администраторы не меняют.
+func bulkApplies(action string, user, admin *store.User) bool {
+	if protectOwner(admin, user) != nil {
+		return false
+	}
 	switch action {
 	case "approve":
 		return user.Status == store.UserPending
 	case "restore":
 		return user.Status == store.UserSuspended
 	case "suspend":
-		return user.Status != store.UserSuspended && user.ID != adminID
+		return user.Status != store.UserSuspended && user.ID != admin.ID
 	case "extend":
 		return user.Status != store.UserPending && user.PaidUntil != nil
 	}
@@ -74,7 +78,7 @@ func (a *App) adminBulkUsers(w http.ResponseWriter, r *http.Request) error {
 	extra := map[string]any{"bulk": true}
 	for _, id := range ids {
 		user, err := a.st.UserByID(ctx, id)
-		if err != nil || !bulkApplies(body.Action, user, admin.ID) {
+		if err != nil || !bulkApplies(body.Action, user, admin) {
 			out.Skipped++
 			continue
 		}

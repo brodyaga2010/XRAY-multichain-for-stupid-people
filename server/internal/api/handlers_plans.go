@@ -216,6 +216,9 @@ func (a *App) adminUpdateSubscription(w http.ResponseWriter, r *http.Request) er
 	if err != nil {
 		return err
 	}
+	if err := protectOwner(admin, user); err != nil {
+		return err
+	}
 	ch, action, err := body.toChange(user)
 	if err != nil {
 		return err

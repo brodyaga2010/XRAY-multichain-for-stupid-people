@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const userCols = "id, email, password_hash, role, status, key_limit, sub_token, plan_id, paid_until, email_verified_at, sessions_valid_after, created_at, updated_at"
+const userCols = "id, email, password_hash, role, is_owner, status, key_limit, sub_token, plan_id, paid_until, email_verified_at, sessions_valid_after, created_at, updated_at"
 
 type scanner interface{ Scan(dest ...any) error }
 
@@ -18,7 +18,7 @@ func scanUser(row scanner) (*User, error) {
 	var sub sql.NullString
 	var plan sql.NullInt64
 	var paid, verified, sessions, created, updated nullTime
-	if err := row.Scan(&u.ID, &u.Email, &u.PasswordHash, &u.Role, &u.Status, &u.KeyLimit, &sub, &plan, &paid,
+	if err := row.Scan(&u.ID, &u.Email, &u.PasswordHash, &u.Role, &u.IsOwner, &u.Status, &u.KeyLimit, &sub, &plan, &paid,
 		&verified, &sessions, &created, &updated); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrNotFound
@@ -50,10 +50,16 @@ func (q *Queries) UserBySubToken(ctx context.Context, token string) (*User, erro
 	return scanUser(q.db.QueryRowContext(ctx, "SELECT "+userCols+" FROM users WHERE sub_token = ?", token))
 }
 
-// FirstAdmin — администратор с наименьшим id (от его имени пишутся действия из Telegram).
+// FirstAdmin — владелец, а если его нет — администратор с наименьшим id (от его имени пишутся действия
+// из Telegram).
 func (q *Queries) FirstAdmin(ctx context.Context) (*User, error) {
 	return scanUser(q.db.QueryRowContext(ctx,
-		"SELECT "+userCols+" FROM users WHERE role = ? ORDER BY id LIMIT 1", RoleAdmin))
+		"SELECT "+userCols+" FROM users WHERE role = ? ORDER BY is_owner DESC, id LIMIT 1", RoleAdmin))
+}
+
+// Owner — владелец панели.
+func (q *Queries) Owner(ctx context.Context) (*User, error) {
+	return scanUser(q.db.QueryRowContext(ctx, "SELECT "+userCols+" FROM users WHERE is_owner = 1"))
 }
 
 // ListUsers — новые первыми (created_at DESC, id DESC).
@@ -78,9 +84,9 @@ func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
 func (q *Queries) CreateUser(ctx context.Context, u *User) error {
 	now := Now()
 	res, err := q.db.ExecContext(ctx,
-		`INSERT INTO users (email, password_hash, role, status, key_limit, sub_token, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		u.Email, u.PasswordHash, u.Role, u.Status, u.KeyLimit, u.SubToken, formatTime(now), formatTime(now))
+		`INSERT INTO users (email, password_hash, role, is_owner, status, key_limit, sub_token, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		u.Email, u.PasswordHash, u.Role, u.IsOwner, u.Status, u.KeyLimit, u.SubToken, formatTime(now), formatTime(now))
 	if isUnique(err) {
 		return ErrConflict
 	}
@@ -96,6 +102,10 @@ func (q *Queries) updateUser(ctx context.Context, id int64, set string, args ...
 	args = append(args, formatTime(Now()), id)
 	_, err := q.db.ExecContext(ctx, "UPDATE users SET "+set+", updated_at = ? WHERE id = ?", args...)
 	return err
+}
+
+func (q *Queries) SetUserRole(ctx context.Context, id int64, role string) error {
+	return q.updateUser(ctx, id, "role = ?", role)
 }
 
 func (q *Queries) SetUserStatus(ctx context.Context, id int64, status string) error {

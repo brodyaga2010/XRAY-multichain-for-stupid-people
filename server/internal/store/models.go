@@ -26,9 +26,11 @@ type User struct {
 	Email        string
 	PasswordHash string
 	Role         string
-	Status       string
-	KeyLimit     int
-	SubToken     *string
+	// IsOwner — владелец панели: выдаёт и забирает права администратора; такой пользователь один.
+	IsOwner  bool
+	Status   string
+	KeyLimit int
+	SubToken *string
 	// PlanID — тариф; nil — без тарифа.
 	PlanID *int64
 	// PaidUntil — до какого момента действует подписка; nil — бессрочно.

@@ -107,7 +107,7 @@ func TestMigrateCreatesSchemaOnEmptyDatabase(t *testing.T) {
 		t.Errorf("версия = %s", v)
 	}
 	want := map[string][]string{
-		"users":             {"created_at", "email", "email_verified_at", "id", "key_limit", "paid_until", "password_hash", "plan_id", "role", "sessions_valid_after", "status", "sub_token", "updated_at"},
+		"users":             {"created_at", "email", "email_verified_at", "id", "is_owner", "key_limit", "paid_until", "password_hash", "plan_id", "role", "sessions_valid_after", "status", "sub_token", "updated_at"},
 		"email_tokens":      {"created_at", "expires_at", "id", "new_email", "purpose", "token_hash", "used_at", "user_id"},
 		"plans":             {"created_at", "duration_days", "id", "is_default", "key_limit", "name", "updated_at"},
 		"vpn_keys":          {"client_config_json", "connection_uri", "created_at", "id", "last_seen_at", "name", "owner_id", "public_key", "short_id", "sni", "status", "traffic_down", "traffic_up", "type", "updated_at", "uuid"},

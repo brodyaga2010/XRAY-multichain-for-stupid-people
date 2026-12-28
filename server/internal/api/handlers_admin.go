@@ -111,6 +111,9 @@ func (a *App) adminActivate(w http.ResponseWriter, r *http.Request, action strin
 	if err != nil {
 		return err
 	}
+	if err := protectOwner(admin, user); err != nil {
+		return err
+	}
 	updated, err := a.activateUser(detached(r), admin, user, action, nil)
 	if err != nil {
 		return err
@@ -133,6 +136,9 @@ func (a *App) adminSuspend(w http.ResponseWriter, r *http.Request) error {
 	}
 	user, err := a.getUser(r, id)
 	if err != nil {
+		return err
+	}
+	if err := protectOwner(admin, user); err != nil {
 		return err
 	}
 	updated, err := a.suspendUser(detached(r), admin, user, nil)
@@ -181,6 +187,9 @@ func (a *App) adminUpdateLimits(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	if err := protectOwner(admin, user); err != nil {
+		return err
+	}
 	err = a.st.Tx(ctx, func(q *store.Queries) error {
 		if err := q.SetKeyLimit(ctx, user.ID, limit); err != nil {
 			return err
@@ -222,6 +231,9 @@ func (a *App) adminCreateKey(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	if err := protectOwner(admin, user); err != nil {
+		return err
+	}
 	if user.Status == store.UserSuspended {
 		return httpErr(http.StatusConflict, "Пользователь заблокирован")
 	}
@@ -251,6 +263,13 @@ func (a *App) adminRevokeKey(w http.ResponseWriter, r *http.Request) error {
 		return httpErr(http.StatusNotFound, "Ключ не найден")
 	}
 	if err != nil {
+		return err
+	}
+	owner, err := a.getUser(r, key.OwnerID)
+	if err != nil {
+		return err
+	}
+	if err := protectOwner(admin, owner); err != nil {
 		return err
 	}
 	if err := a.revokeKey(ctx, key, admin, "admin.key.revoke"); err != nil {

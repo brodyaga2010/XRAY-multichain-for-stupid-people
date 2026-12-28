@@ -118,6 +118,7 @@ func (a *App) Handler() http.Handler {
 	api("POST /admin/users/{user_id}/approve", a.adminApprove)
 	api("POST /admin/users/{user_id}/restore", a.adminRestore)
 	api("POST /admin/users/{user_id}/suspend", a.adminSuspend)
+	api("PATCH /admin/users/{user_id}/role", a.adminUpdateRole)
 	api("PATCH /admin/users/{user_id}/limits", a.adminUpdateLimits)
 	api("PATCH /admin/users/{user_id}/subscription", a.adminUpdateSubscription)
 	api("GET /admin/plans", a.adminListPlans)

@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { roleLabel } from "@/lib/roles";
 
 export function Profile({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [current, setCurrent] = useState("");
@@ -57,7 +58,7 @@ export function Profile({ user, onLogout }: { user: User; onLogout: () => void }
                   {user.email}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {user.role === "admin" ? "Администратор" : "Пользователь"} · лимит ключей {user.key_limit}
+                  {roleLabel(user)} · лимит ключей {user.key_limit}
                 </span>
               </div>
             </div>
